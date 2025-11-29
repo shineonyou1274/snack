@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>짱구의 야식 월드컵 - 나의 야식 MBTI는?</title>
+    
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts (귀여운 한글 폰트 'Jua' 적용) -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind 설정 커스터마이징 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Jua', 'sans-serif'], // 기본 폰트를 Jua로 설정
+                    },
+                    colors: {
+                        'jj-red': '#FF5F5F',    // 짱구 티셔츠 색
+                        'jj-yellow': '#FFE66D', // 짱구 바지 색
+                        'jj-blue': '#4D96FF',   // 철수/유치원 색
+                        'jj-skin': '#FFE0BD',   // 피부색
+                    },
+                    boxShadow: {
+                        'cartoon': '4px 4px 0px 0px #000000', // 만화 같은 굵은 그림자
+                    },
+                    animation: {
+                        'bounce-slow': 'bounce 3s infinite',
+                        'wiggle': 'wiggle 1s ease-in-out infinite',
+                        'pop': 'pop 0.3s ease-out forwards',
+                    },
+                    keyframes: {
+                        wiggle: {
+                            '0%, 100%': { transform: 'rotate(-3deg)' },
+                            '50%': { transform: 'rotate(3deg)' },
+                        },
+                        pop: {
+                            '0%': { transform: 'scale(0.9)' },
+                            '100%': { transform: 'scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            /* 짱구 잠옷 패턴 느낌의 배경 */
+            background-color: #E0F7FA;
+            background-image: radial-gradient(#4D96FF 2px, transparent 2px), radial-gradient(#FF5F5F 2px, transparent 2px);
+            background-size: 30px 30px;
+            background-position: 0 0, 15px 15px;
+        }
+        .hidden-section {
+            display: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- 메인 컨테이너 -->
+    <div class="bg-white max-w-lg w-full rounded-3xl border-4 border-black shadow-cartoon overflow-hidden relative">
+        
+        <!-- 장식용 헤더 바 -->
+        <div class="h-6 bg-jj-red border-b-4 border-black flex items-center px-4 space-x-2">
+            <div class="w-3 h-3 rounded-full bg-white border-2 border-black"></div>
+            <div class="w-3 h-3 rounded-full bg-jj-yellow border-2 border-black"></div>
+            <div class="w-3 h-3 rounded-full bg-jj-blue border-2 border-black"></div>
+        </div>
+
+        <!-- 1. 시작 화면 (Start Screen) -->
+        <div id="start-screen" class="p-8 text-center flex flex-col items-center justify-center min-h-[500px]">
+            <h1 class="text-4xl md:text-5xl text-jj-red mb-2 drop-shadow-md animate-wiggle">
+                나의 야식<br>MBTI 찾기!
+            </h1>
+            <p class="text-xl text-gray-600 mb-8">오늘 밤, 당신의 선택은?</p>
+            
+            <!-- 메인 캐릭터 이미지 (SVG 대체) -->
+            <div class="w-40 h-40 bg-jj-yellow rounded-full border-4 border-black mb-8 flex items-center justify-center shadow-cartoon animate-bounce-slow overflow-hidden">
+               <img src="https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" alt="Snack Icon" class="w-full h-full object-cover">
+            </div>
+
+            <button onclick="startGame()" class="bg-jj-blue text-white text-2xl px-10 py-4 rounded-full border-4 border-black shadow-cartoon hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all duration-200">
+                게임 시작하기! 🎮
+            </button>
+            <p class="mt-4 text-gray-400 text-sm">교실 아이스브레이킹용 v1.0</p>
+        </div>
+
+        <!-- 2. 질문 화면 (Question Screen) -->
+        <div id="question-screen" class="hidden-section p-6 min-h-[500px] flex flex-col">
+            <!-- 진행바 -->
+            <div class="w-full bg-gray-200 rounded-full h-4 border-2 border-black mb-6">
+                <div id="progress-bar" class="bg-jj-yellow h-full rounded-full border-r-2 border-black transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <!-- 질문 텍스트 -->
+            <h2 id="question-text" class="text-2xl md:text-3xl text-center mb-8 text-gray-800 break-keep">
+                질문이 들어갑니다...
+            </h2>
+
+            <!-- 선택지 카드 컨테이너 -->
+            <div class="flex-1 grid grid-cols-1 gap-4">
+                <!-- 옵션 A -->
+                <button onclick="selectOption('A')" class="group relative bg-white border-4 border-black rounded-2xl p-4 shadow-cartoon hover:bg-red-50 transition-all duration-200 text-left flex items-center">
+                    <div class="w-20 h-20 rounded-xl border-2 border-black overflow-hidden flex-shrink-0 mr-4 bg-gray-100">
+                        <img id="img-a" src="" alt="Option A" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
+                    </div>
+                    <div class="flex-1">
+                        <span id="text-a" class="text-xl block break-keep group-hover:text-jj-red">옵션 A 내용</span>
+                    </div>
+                </button>
+
+                <!-- VS 배지 -->
+                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 md:mt-8 pointer-events-none">
+                    <div class="bg-jj-red text-white text-xl rounded-full w-12 h-12 flex items-center justify-center border-4 border-black z-10 font-bold">VS</div>
+                </div>
+
+                <!-- 옵션 B -->
+                <button onclick="selectOption('B')" class="group relative bg-white border-4 border-black rounded-2xl p-4 shadow-cartoon hover:bg-blue-50 transition-all duration-200 text-left flex items-center">
+                    <div class="w-20 h-20 rounded-xl border-2 border-black overflow-hidden flex-shrink-0 mr-4 bg-gray-100">
+                        <img id="img-b" src="" alt="Option B" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
+                    </div>
+                    <div class="flex-1">
+                        <span id="text-b" class="text-xl block break-keep group-hover:text-jj-blue">옵션 B 내용</span>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- 3. 로딩 화면 (Loading) -->
+        <div id="loading-screen" class="hidden-section p-8 text-center min-h-[500px] flex-col items-center justify-center">
+            <div class="text-6xl mb-4 animate-bounce">🤔</div>
+            <h2 class="text-2xl mb-2">어떤 야식이 어울릴까?</h2>
+            <p class="text-lg text-gray-500">짱구가 고민중입니다...</p>
+        </div>
+
+        <!-- 4. 결과 화면 (Result Screen) -->
+        <div id="result-screen" class="hidden-section p-6 min-h-[500px] flex-col items-center text-center animate-pop">
+            <h3 class="text-xl text-gray-500 mb-2">당신의 야식 성격은...</h3>
+            <h1 id="result-title" class="text-3xl md:text-4xl text-jj-red mb-6 break-keep bg-yellow-100 px-4 py-2 rounded-lg border-2 border-black inline-block transform -rotate-2">
+                결과 제목
+            </h1>
+
+            <!-- 결과 이미지 -->
+            <div class="w-64 h-48 mx-auto bg-white border-4 border-black rounded-2xl mb-6 overflow-hidden shadow-cartoon relative">
+                <img id="result-img" src="" alt="Result Food" class="w-full h-full object-cover">
+                <div class="absolute bottom-0 w-full bg-black bg-opacity-50 text-white py-1 text-sm">
+                    <span id="mbti-code">ESTJ</span>
+                </div>
+            </div>
+
+            <!-- 설명 박스 -->
+            <div class="bg-gray-50 border-4 border-black rounded-xl p-4 text-left mb-6">
+                <p id="result-desc" class="text-lg leading-relaxed text-gray-800 break-keep">
+                    결과 설명이 여기에 들어갑니다.
+                </p>
+                <div class="mt-4 pt-4 border-t-2 border-dashed border-gray-400">
+                    <h4 class="text-jj-blue mb-2">💫 환상의 짝꿍: <span id="partner-best" class="text-black"></span></h4>
+                    <h4 class="text-jj-red">💥 환장의 짝꿍: <span id="partner-worst" class="text-black"></span></h4>
+                </div>
+            </div>
+
+            <!-- 버튼 영역 -->
+            <div class="flex flex-col space-y-3 w-full">
+                <button onclick="shareResult()" class="bg-jj-yellow text-black text-xl px-8 py-3 rounded-full border-4 border-black shadow-cartoon hover:brightness-105">
+                    결과 자랑하기 📢
+                </button>
+                <button onclick="location.reload()" class="bg-white text-black text-xl px-8 py-3 rounded-full border-4 border-black shadow-cartoon hover:bg-gray-100">
+                    다시 하기 🔄
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JavaScript 로직 -->
+    <script>
+        /**
+         * [게임 데이터 구성]
+         * 4가지 질문으로 MBTI 4지표(E/I, S/N, T/F, J/P)를 판단합니다.
+         * 각 질문은 두 가지 선택지를 가지며, 선택에 따라 점수가 누적됩니다.
+         */
+        const questions = [
+            {
+                id: 1,
+                type: 'EI', // 외향(E) vs 내향(I)
+                question: "오늘 수업 끝나고 배가 고프다! 당신의 선택은?",
+                options: {
+                    A: { text: "친구들 다 모여! 시끌벅적 치킨 파티 🍗", score: 'E', img: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=200&q=80" },
+                    B: { text: "혼자만의 힐링 타임... 넷플릭스와 라면 🍜", score: 'I', img: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=200&q=80" }
+                }
+            },
+            {
+                id: 2,
+                type: 'SN', // 감각(S) vs 직관(N)
+                question: "야식을 고를 때 당신의 스타일은?",
+                options: {
+                    A: { text: "실패는 없다! 늘 먹던 보장된 맛, 족발 🥩", score: 'S', img: "https://images.unsplash.com/photo-1549203538-9226cb0cb955?auto=format&fit=crop&w=200&q=80" },
+                    B: { text: "새로운게 좋아! 퓨전 마라 로제 떡볶이 🥘", score: 'N', img: "https://images.unsplash.com/photo-1594226102138-0c6be4a6e5b4?auto=format&fit=crop&w=200&q=80" }
+                }
+            },
+            {
+                id: 3,
+                type: 'TF', // 사고(T) vs 감정(F)
+                question: "친구가 '나 오늘 너무 우울해서 야식 먹었어'라고 한다면?",
+                options: {
+                    A: { text: "뭐 먹었는데? 맛집이야? (메뉴 분석) 🍔", score: 'T', img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=200&q=80" },
+                    B: { text: "무슨 일 있었어? ㅠㅠ (기분 공감) 🍰", score: 'F', img: "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=200&q=80" }
+                }
+            },
+            {
+                id: 4,
+                type: 'JP', // 판단(J) vs 인식(P)
+                question: "야식을 먹기로 결심했다! 주문은 어떻게?",
+                options: {
+                    A: { text: "리뷰순, 별점순, 배달비까지 비교해서 결정! 📱", score: 'J', img: "https://images.unsplash.com/photo-1526367790999-0150786686a2?auto=format&fit=crop&w=200&q=80" },
+                    B: { text: "지금 당장 눈에 띄는 거 바로 주문! ⚡", score: 'P', img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=200&q=80" }
+                }
+            }
+        ];
+
+        /**
+         * [결과 데이터]
+         * 16가지 MBTI 조합에 따른 야식 캐릭터 매칭
+         */
+        const results = {
+            // E 계열 (인싸, 에너지)
+            "ESTJ": { title: "골목식당 리더, 뿌링클 치킨", desc: "모두의 입맛을 지휘하는 리더! 호불호 없이 모두가 좋아하는 선택을 이끄는 능력이 탁월해요.", img: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=400" },
+            "ESTP": { title: "자극의 끝판왕, 매운 닭발", desc: "스릴을 즐기는 당신! 스트레스를 화끈한 매운맛으로 날려버리는 행동파 식가입니다.", img: "https://images.unsplash.com/photo-1549203538-9226cb0cb955?w=400" },
+            "ESFJ": { title: "다정다감 파티플래너, 모듬 피자", desc: "나 한 입, 너 한 입! 모두가 배부르게 나눠 먹을 수 있는 피자처럼 배려심이 넘쳐요.", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400" },
+            "ESFP": { title: "분위기 메이커, 팝콘 & 맥주", desc: "즐거운 자리에 빠질 수 없죠! 가볍고 톡톡 튀는 매력으로 주변을 즐겁게 만듭니다.", img: "https://images.unsplash.com/photo-1578849278619-e73505e9610f?w=400" },
+            "ENTJ": { title: "성공의 맛, 프리미엄 수제버거", desc: "야식도 계획적으로! 영양과 맛, 효율을 모두 챙기는 완벽주의 미식가입니다.", img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400" },
+            "ENTP": { title: "괴짜 미식가, 민트초코 아이스크림", desc: "남들이 뭐라던 나는 나! 호불호가 갈려도 뚝심 있게 도전하는 논쟁적인 맛.", img: "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=400" },
+            "ENFJ": { title: "열정의 아이콘, 뜨끈한 국밥", desc: "속을 든든하게 채워주는 국밥처럼 주변 사람들에게 따뜻한 에너지를 전파합니다.", img: "https://images.unsplash.com/photo-1547928576-a4a33237cbc3?w=400" },
+            "ENFP": { title: "상큼발랄 비타민, 과일 탕후루", desc: "달콤하고 톡 터지는 매력! 어디로 튈지 모르는 창의적인 에너지를 가졌어요.", img: "https://images.unsplash.com/photo-1594226102138-0c6be4a6e5b4?w=400" },
+
+            // I 계열 (혼자, 깊이)
+            "ISTJ": { title: "근본의 정석, 편의점 도시락", desc: "틀림이 없는 선택! 정해진 규칙과 루틴을 좋아하는 당신은 실패 없는 맛을 선호해요.", img: "https://images.unsplash.com/photo-1585849834997-6da3b860a63c?w=400" },
+            "ISTP": { title: "효율 만렙, 단백질 쉐이크 & 닭가슴살", desc: "야식도 기능적으로! 불필요한 감정 소모보다 실용성을 따지는 쿨한 성격.", img: "https://images.unsplash.com/photo-1624716298586-e9102b362624?w=400" },
+            "ISFJ": { title: "포근한 위로, 우동 & 어묵탕", desc: "추운 날 생각나는 따뜻한 국물처럼, 조용히 곁에서 힘이 되어주는 수호천사.", img: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400" },
+            "ISFP": { title: "방구석 아티스트, 감성 디저트", desc: "누워서 SNS 보며 먹는 예쁜 디저트! 나만의 공간에서 소소한 행복을 즐깁니다.", img: "https://images.unsplash.com/photo-1488477181946-6428a029177b?w=400" },
+            "INTJ": { title: "고독한 미식가, 에스프레소 & 다크초콜릿", desc: "남들은 써서 싫다지만 그 깊은 맛을 아는 당신. 혼자만의 깊은 사색을 즐겨요.", img: "https://images.unsplash.com/photo-1511920170033-f8396924c348?w=400" },
+            "INTP": { title: "연구대상, 괴식 꿀조합", desc: "이거랑 이거 섞으면 무슨 맛일까? 끊임없는 호기심으로 새로운 맛을 탐구합니다.", img: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400" },
+            "INFJ": { title: "신비로운 힐러, 허브티 & 쿠키", desc: "자극적이지 않고 은은하게. 남들의 마음을 통찰하고 조용히 위로하는 성격입니다.", img: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400" },
+            "INFP": { title: "몽상가, 솜사탕", desc: "현실보다는 이상! 몽글몽글한 솜사탕처럼 부드럽고 낭만적인 마음씨를 가졌어요.", img: "https://images.unsplash.com/photo-1534073377759-43c2c1050ae2?w=400" }
+        };
+
+        // 상태 변수
+        let currentStep = 0;
+        let scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+
+        // DOM 요소 가져오기
+        const screens = {
+            start: document.getElementById('start-screen'),
+            question: document.getElementById('question-screen'),
+            loading: document.getElementById('loading-screen'),
+            result: document.getElementById('result-screen')
+        };
+
+        const questionUI = {
+            text: document.getElementById('question-text'),
+            bar: document.getElementById('progress-bar'),
+            btnA: document.querySelector('button[onclick="selectOption(\'A\')"]'),
+            btnB: document.querySelector('button[onclick="selectOption(\'B\')"]'),
+            imgA: document.getElementById('img-a'),
+            imgB: document.getElementById('img-b'),
+            textA: document.getElementById('text-a'),
+            textB: document.getElementById('text-b')
+        };
+
+        /**
+         * 화면 전환 함수
+         */
+        function showScreen(screenName) {
+            Object.values(screens).forEach(el => {
+                el.classList.add('hidden-section');
+                el.classList.remove('flex'); // flex 클래스 제거
+            });
+            const target = screens[screenName];
+            target.classList.remove('hidden-section');
+            target.classList.add('flex'); // flex로 다시 표시
+        }
+
+        /**
+         * 게임 시작 함수
+         */
+        function startGame() {
+            currentStep = 0;
+            scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+            renderQuestion();
+            showScreen('question');
+        }
+
+        /**
+         * 현재 단계의 질문을 화면에 렌더링
+         */
+        function renderQuestion() {
+            const q = questions[currentStep];
+            
+            // 질문 텍스트 및 이미지 설정
+            questionUI.text.innerText = `Q${currentStep + 1}. ${q.question}`;
+            
+            questionUI.textA.innerText = q.options.A.text;
+            questionUI.imgA.src = q.options.A.img;
+            
+            questionUI.textB.innerText = q.options.B.text;
+            questionUI.imgB.src = q.options.B.img;
+
+            // 진행바 업데이트
+            const progress = ((currentStep) / questions.length) * 100;
+            questionUI.bar.style.width = `${progress}%`;
+        }
+
+        /**
+         * 사용자가 선택지를 클릭했을 때
+         */
+        function selectOption(choice) {
+            const q = questions[currentStep];
+            const selectedType = q.options[choice].score; // 예: 'E' 또는 'I'
+            
+            // 점수 기록
+            scores[selectedType]++;
+
+            // 다음 단계로
+            currentStep++;
+
+            if (currentStep < questions.length) {
+                // 다음 질문 렌더링
+                renderQuestion();
+                // 진행바 업데이트
+                const progress = (currentStep / questions.length) * 100;
+                questionUI.bar.style.width = `${progress}%`;
+            } else {
+                // 게임 종료, 결과 계산
+                questionUI.bar.style.width = `100%`;
+                calculateResult();
+            }
+        }
+
+        /**
+         * 결과 계산 및 로딩 애니메이션
+         */
+        function calculateResult() {
+            showScreen('loading');
+
+            // MBTI 조합 계산
+            let mbti = "";
+            mbti += scores.E >= scores.I ? "E" : "I";
+            mbti += scores.S >= scores.N ? "S" : "N";
+            mbti += scores.T >= scores.F ? "T" : "F";
+            mbti += scores.J >= scores.P ? "J" : "P";
+
+            // 1.5초 딜레이 후 결과 표시 (계산하는 척)
+            setTimeout(() => {
+                showResult(mbti);
+            }, 1500);
+        }
+
+        /**
+         * 결과 화면 표시
+         */
+        function showResult(mbti) {
+            const resultData = results[mbti];
+            
+            // 결과 데이터 바인딩
+            document.getElementById('result-title').innerText = resultData.title;
+            document.getElementById('result-desc').innerText = resultData.desc;
+            document.getElementById('result-img').src = resultData.img;
+            document.getElementById('mbti-code').innerText = `#${mbti}`;
+
+            // 짝꿍 로직 (간단한 반대 성향 매칭 예시)
+            const partnerBest = getBestPartner(mbti);
+            const partnerWorst = getWorstPartner(mbti);
+            
+            document.getElementById('partner-best').innerText = results[partnerBest].title.split(',')[1] || partnerBest;
+            document.getElementById('partner-worst').innerText = results[partnerWorst].title.split(',')[1] || partnerWorst;
+
+            showScreen('result');
+        }
+
+        // 간단한 짝꿍 매칭 로직
+        function getBestPartner(mbti) {
+            // MBTI 궁합표에 따른 매칭 (간소화: 정반대 글자 2개 이상이면 잘 맞다고 가정 혹은 특정 로직)
+            // 여기서는 재미를 위해 "완전 반대" 성향을 Best로, "비슷하지만 1글자 다른" 성향을 Worst로 설정해봅니다.
+            // (실제 MBTI 이론과는 다를 수 있음, 게임적 허용)
+            
+            // 예: 완전 반대 성향 반환 (ENFP <-> ISTJ)
+            const map = { E:'I', I:'E', S:'N', N:'S', T:'F', F:'T', J:'P', P:'J' };
+            return mbti.split('').map(char => map[char]).join('');
+        }
+
+        function getWorstPartner(mbti) {
+            // 예: 앞 3글자는 같은데 마지막만 다른 경우 (J/P 차이로 싸움)
+            let chars = mbti.split('');
+            chars[3] = chars[3] === 'J' ? 'P' : 'J';
+            return chars.join('');
+        }
+
+        /**
+         * 결과 공유하기 (클립보드 복사)
+         */
+        function shareResult() {
+            const title = document.getElementById('result-title').innerText;
+            const text = `나의 야식 MBTI 결과는?\n[ ${title} ]\n너도 한번 해봐!`;
+            
+            // 임시 textarea 생성하여 복사
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            
+            alert('결과가 클립보드에 복사되었습니다! 친구들에게 붙여넣기 해보세요.');
+        }
+
+    </script>
+</body>
+</html>
